@@ -21,7 +21,9 @@ class Consumer:
         - Initialize any state variables you may want later,
           e.g. a running total for stateful computations.
         """
-        
+        self.q= q
+        self.total= 0
+        self.count=0
 
     def start(self):
         """
@@ -32,7 +34,10 @@ class Consumer:
         - Print the event received.
         - Pass it to the process() function.
         """
-    
+        while True:
+            event=self.q.get()
+            print(f"consumer received{event}")
+            self.process(event)
 
     def process(self, event):
         """
@@ -42,7 +47,13 @@ class Consumer:
         - Implement optional filtering conditions.
         - Update any state (example: running total).
         """
-   
+        time.sleep(0.5)
+        event['amount'] = float(event['amount'])
+        self.total += event['amount']
+        self.count +=1
+        print(f"Processed amount: {event['amount']:.2f}")
+        print(f"Count: {self.count}")
+        print(f"Running total: {self.total:.2f}")
 
 # Debugging test
 
@@ -53,5 +64,8 @@ if __name__ == "__main__":
     Note: It will block waiting for messages since no producer is running.
     """
     q = Queue()
+    q.put({"amount": "25.50"})
     consumer = Consumer(q)
     consumer.start()
+
+
